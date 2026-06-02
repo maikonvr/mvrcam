@@ -2,6 +2,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using MVRCam.Services.Logging;
 using MVRCam.Views;
 
 namespace MVRCam;
@@ -15,9 +16,15 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        MVRCam.Infrastructure.AppPaths.EnsureCreated();
+
         _host = Host.CreateDefaultBuilder()
             .ConfigureServices(ConfigureServices)
-            .ConfigureLogging(logging => logging.SetMinimumLevel(LogLevel.Information))
+            .ConfigureLogging(logging =>
+            {
+                logging.SetMinimumLevel(LogLevel.Information);
+                logging.AddFileLogger(LogLevel.Information);
+            })
             .Build();
 
         await _host.StartAsync();
@@ -26,6 +33,9 @@ public partial class App : Application
 
         var main = _host.Services.GetRequiredService<MainWindow>();
         main.Show();
+
+        _host.Services.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("App").LogInformation("MVRCam iniciado");
 
         base.OnStartup(e);
     }
