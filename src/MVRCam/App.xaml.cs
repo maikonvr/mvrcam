@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MVRCam.Data;
+using MVRCam.Data.Repositories;
 using MVRCam.Services.Logging;
 using MVRCam.Services.Security;
 using MVRCam.Views;
@@ -62,6 +63,9 @@ public partial class App : Application
             options.UseSqlite($"Data Source={MVRCam.Infrastructure.AppPaths.DatabaseFile}"));
 
         services.AddSingleton<ICredentialProtector, DpapiCredentialProtector>();
+
+        services.AddSingleton<ICameraRepository, CameraRepository>();
+        services.AddSingleton<IAppSettingsRepository, AppSettingsRepository>();
 
         services.AddSingleton<MainWindow>();
     }
