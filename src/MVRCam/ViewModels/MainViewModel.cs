@@ -22,6 +22,14 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = settings;
         _dialogs = dialogs;
         CameraList.CameraActivated += (_, cam) => Grid.OpenCamera(cam);
+        Grid.Tiles.CollectionChanged += (_, _) => UpdateSystemStatus();
+        UpdateSystemStatus();
+    }
+
+    private void UpdateSystemStatus()
+    {
+        var total = Grid.Tiles.Count;
+        SystemStatus = total == 0 ? "Nenhuma camera no grid" : $"{total} camera(s) no grid";
     }
 
     public async Task InitializeAsync()
