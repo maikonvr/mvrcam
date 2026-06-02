@@ -1,0 +1,66 @@
+using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using MVRCam.Views;
+
+namespace MVRCam;
+
+public partial class App : Application
+{
+    private IHost? _host;
+
+    public IServiceProvider Services => _host!.Services;
+    public static new App Current => (App)Application.Current;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        _host = Host.CreateDefaultBuilder()
+            .ConfigureServices(ConfigureServices)
+            .ConfigureLogging(logging => logging.SetMinimumLevel(LogLevel.Information))
+            .Build();
+
+        await _host.StartAsync();
+
+        RegisterGlobalExceptionHandlers();
+
+        var main = _host.Services.GetRequiredService<MainWindow>();
+        main.Show();
+
+        base.OnStartup(e);
+    }
+
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddSingleton<MainWindow>();
+    }
+
+    private void RegisterGlobalExceptionHandlers()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            _host?.Services.GetService<ILoggerFactory>()?
+                .CreateLogger("Global").LogError(args.Exception, "Erro nao tratado na UI");
+            args.Handled = true; // app nao fecha por erro de camera
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+            _host?.Services.GetService<ILoggerFactory>()?
+                .CreateLogger("Global").LogError(args.ExceptionObject as Exception, "Erro nao tratado");
+        System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            _host?.Services.GetService<ILoggerFactory>()?
+                .CreateLogger("Global").LogError(args.Exception, "Erro nao observado em Task");
+            args.SetObserved();
+        };
+    }
+
+    protected override async void OnExit(ExitEventArgs e)
+    {
+        if (_host is not null)
+        {
+            await _host.StopAsync();
+            _host.Dispose();
+        }
+        base.OnExit(e);
+    }
+}

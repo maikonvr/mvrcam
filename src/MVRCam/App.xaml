@@ -1,0 +1,9 @@
+<Application x:Class="MVRCam.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- DarkTheme sera adicionado na Task 16 -->
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
