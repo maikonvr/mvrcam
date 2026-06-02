@@ -46,6 +46,9 @@ public sealed partial class CameraStreamViewModel : ObservableObject, IDisposabl
 
     public string CameraName => Camera.Name;
 
+    /// <summary>MediaPlayer atual da sessao, para o tile (re)anexar ao VideoView. Null se sem sessao.</summary>
+    public LibVLCSharp.Shared.MediaPlayer? CurrentMediaPlayer => _session?.MediaPlayer;
+
     [RelayCommand]
     public void Start()
     {

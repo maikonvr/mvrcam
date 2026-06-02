@@ -14,6 +14,7 @@ public partial class CameraTileView : UserControl
         DataContextChanged += OnDataContextChanged;
         MouseDoubleClick += (_, _) => _vm?.MaximizeCommand.Execute(null);
         Unloaded += OnUnloaded;
+        Loaded += OnLoaded;
     }
 
     private void OnDataContextChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
@@ -29,6 +30,14 @@ public partial class CameraTileView : UserControl
 
     private void OnSessionReady(object? sender, ICameraStreamSession session)
         => Dispatcher.Invoke(() => VideoArea.MediaPlayer = session.MediaPlayer);
+
+    private void OnLoaded(object sender, System.Windows.RoutedEventArgs e)
+    {
+        // Reanexa o MediaPlayer existente apos reparent (ex.: troca de painel ao maximizar/restaurar),
+        // pois SessionReady so dispara uma vez na criacao da sessao.
+        if (_vm?.CurrentMediaPlayer is { } player)
+            VideoArea.MediaPlayer = player;
+    }
 
     private void OnUnloaded(object sender, System.Windows.RoutedEventArgs e)
     {
