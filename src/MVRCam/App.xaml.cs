@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MVRCam.Data;
 using MVRCam.Data.Repositories;
+using MVRCam.Services;
 using MVRCam.Services.Logging;
 using MVRCam.Services.Security;
 using MVRCam.Views;
@@ -66,6 +67,8 @@ public partial class App : Application
 
         services.AddSingleton<ICameraRepository, CameraRepository>();
         services.AddSingleton<IAppSettingsRepository, AppSettingsRepository>();
+
+        services.AddSingleton<ISettingsService, SettingsService>();
 
         services.AddSingleton<MainWindow>();
     }
