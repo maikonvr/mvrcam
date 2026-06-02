@@ -1,0 +1,76 @@
+<Window x:Class="MVRCam.Views.CameraEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:MVRCam.Infrastructure"
+        Title="Camera" Height="560" Width="460"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Nome *"/>
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                    <TextBlock Text="Host / IP"/>
+                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Porta"/>
+                    <TextBox Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Usuario"/>
+            <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+
+            <TextBlock Text="Senha"/>
+            <PasswordBox x:Name="PasswordInput" Margin="0,2,0,8"/>
+
+            <TextBlock Text="URL RTSP (manual)"/>
+            <TextBox Text="{Binding RtspUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                    <TextBlock Text="Fabricante"/>
+                    <TextBox Text="{Binding Manufacturer, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Modelo"/>
+                    <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Observacoes"/>
+            <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True" Height="48" TextWrapping="Wrap" Margin="0,2,0,8"/>
+
+            <CheckBox Content="Ativo" IsChecked="{Binding IsEnabled}" Foreground="{DynamicResource TextBrush}"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,8">
+            <Button Content="Testar conexao" Command="{Binding TestConnectionCommand}"
+                    IsEnabled="{Binding IsTesting, Converter={x:Static infra:InverseBoolConverter.Instance}}"/>
+            <TextBlock Text="{Binding TestStatus}" VerticalAlignment="Center" Margin="12,0,0,0"
+                       TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
+        </DockPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" Width="100" Margin="0,0,8,0"/>
+            <Button Content="Salvar" Command="{Binding SaveCommand}" Width="100" Style="{StaticResource AccentButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>
