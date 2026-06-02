@@ -1,11 +1,17 @@
 using System.Windows;
+using MVRCam.ViewModels;
 
 namespace MVRCam.Views;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    private readonly MainViewModel _vm;
+
+    public MainWindow(MainViewModel vm)
     {
         InitializeComponent();
+        _vm = vm;
+        DataContext = vm;
+        Loaded += async (_, _) => await _vm.InitializeAsync();
     }
 }

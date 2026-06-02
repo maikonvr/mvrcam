@@ -10,6 +10,7 @@ using MVRCam.Services;
 using MVRCam.Services.Logging;
 using MVRCam.Services.Security;
 using MVRCam.Services.Video;
+using MVRCam.ViewModels;
 using MVRCam.Views;
 
 namespace MVRCam;
@@ -83,6 +84,10 @@ public partial class App : Application
         services.AddSingleton<IVideoPlayerService, VideoPlayerService>();
         services.AddSingleton(sp => ((VideoPlayerService)sp.GetRequiredService<IVideoPlayerService>()).Native);
         services.AddSingleton<ICameraConnectionTester, CameraConnectionTester>();
+
+        services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<CameraListViewModel>();
+        services.AddSingleton<MainViewModel>();
 
         services.AddSingleton<MainWindow>();
     }
