@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MVRCam.Data;
 using MVRCam.Services.Logging;
+using MVRCam.Services.Security;
 using MVRCam.Views;
 
 namespace MVRCam;
@@ -59,6 +60,8 @@ public partial class App : Application
     {
         services.AddDbContextFactory<AppDbContext>(options =>
             options.UseSqlite($"Data Source={MVRCam.Infrastructure.AppPaths.DatabaseFile}"));
+
+        services.AddSingleton<ICredentialProtector, DpapiCredentialProtector>();
 
         services.AddSingleton<MainWindow>();
     }
