@@ -87,6 +87,8 @@ public partial class App : Application
 
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<CameraListViewModel>();
+        services.AddSingleton<ICameraStreamViewModelFactory, CameraStreamViewModelFactory>();
+        services.AddSingleton<CameraGridViewModel>();
         services.AddSingleton<MainViewModel>();
 
         services.AddSingleton<MainWindow>();

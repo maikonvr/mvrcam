@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using MVRCam.ViewModels;
 
@@ -13,5 +14,11 @@ public partial class MainWindow : Window
         _vm = vm;
         DataContext = vm;
         Loaded += async (_, _) => await _vm.InitializeAsync();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _vm.Grid.DisposeAll();
+        base.OnClosed(e);
     }
 }

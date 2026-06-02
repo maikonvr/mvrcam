@@ -6,6 +6,10 @@
     <infra:StateToTextConverter x:Key="StateToText"/>
     <infra:StateNotOnlineToVisibilityConverter x:Key="StateNotOnlineToVisibility"/>
 
+    <infra:LayoutToDimensionConverter x:Key="LayoutToDimension"/>
+    <infra:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+    <infra:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility"/>
+
     <Style TargetType="Window">
         <Setter Property="Background" Value="{DynamicResource BgBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
