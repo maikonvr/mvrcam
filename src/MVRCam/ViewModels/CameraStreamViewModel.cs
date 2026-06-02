@@ -116,6 +116,7 @@ public sealed partial class CameraStreamViewModel : ObservableObject, IDisposabl
 
     private void ScheduleReconnect()
     {
+        if (_disposed || _stoppedByUser) return;
         CancelReconnect();
         _reconnectCts = new CancellationTokenSource();
         var token = _reconnectCts.Token;
@@ -171,6 +172,7 @@ public sealed partial class CameraStreamViewModel : ObservableObject, IDisposabl
     {
         if (_disposed) return;
         _disposed = true;
+        _stoppedByUser = true; // impede reconexao fantasma por callback nativo tardio
         CancelReconnect();
         if (_session is not null)
         {
