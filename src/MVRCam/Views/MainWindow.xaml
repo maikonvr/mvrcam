@@ -17,6 +17,7 @@
                 <Button Content="3x3" Command="{Binding SetLayout9Command}" Width="44" Margin="0,0,4,0"/>
                 <Button Content="4x4" Command="{Binding SetLayout16Command}" Width="44"/>
             </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Configuracoes" Command="{Binding OpenSettingsCommand}" Margin="8"/>
             <TextBlock DockPanel.Dock="Right" Text="{Binding SystemStatus}" VerticalAlignment="Center"
                        Margin="12" Style="{StaticResource MutedText}"/>
         </DockPanel>

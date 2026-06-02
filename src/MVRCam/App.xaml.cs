@@ -90,6 +90,7 @@ public partial class App : Application
         services.AddSingleton<ICameraStreamViewModelFactory, CameraStreamViewModelFactory>();
         services.AddSingleton<CameraGridViewModel>();
         services.AddSingleton<MainViewModel>();
+        services.AddTransient<SettingsViewModel>();
 
         services.AddSingleton<MainWindow>();
     }

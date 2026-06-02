@@ -1,0 +1,26 @@
+<Window x:Class="MVRCam.Views.SettingsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configuracoes" Height="380" Width="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <StackPanel Margin="16">
+        <TextBlock Text="Timeout de conexao (segundos)"/>
+        <TextBox Text="{Binding ConnectionTimeoutSeconds}" Margin="0,2,0,10"/>
+
+        <TextBlock Text="Maximo de tentativas rapidas de reconexao"/>
+        <TextBox Text="{Binding MaxFastReconnectAttempts}" Margin="0,2,0,10"/>
+
+        <TextBlock Text="Layout padrao"/>
+        <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding DefaultLayout}" Margin="0,2,0,10"/>
+
+        <CheckBox Content="Iniciar streams automaticamente ao abrir"
+                  IsChecked="{Binding AutoStartStreams}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,8"/>
+        <CheckBox Content="Habilitar baixa latencia no VLC"
+                  IsChecked="{Binding LowLatency}" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,16"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" Width="100" Margin="0,0,8,0"/>
+            <Button Content="Salvar" Command="{Binding SaveCommand}" Width="100" Style="{StaticResource AccentButton}"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

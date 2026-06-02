@@ -27,4 +27,11 @@ public sealed class DialogService(IServiceProvider sp) : IDialogService
 
     public bool Confirm(string message, string title)
         => MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+    public void OpenSettings()
+    {
+        var vm = new SettingsViewModel(sp.GetRequiredService<ISettingsService>());
+        var win = new SettingsView(vm) { Owner = Application.Current.MainWindow };
+        win.ShowDialog();
+    }
 }

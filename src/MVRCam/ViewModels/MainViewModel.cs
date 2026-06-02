@@ -8,17 +8,19 @@ namespace MVRCam.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly ISettingsService _settings;
+    private readonly IDialogService _dialogs;
 
     public CameraListViewModel CameraList { get; }
     public CameraGridViewModel Grid { get; }
 
     [ObservableProperty] private string _systemStatus = "Pronto";
 
-    public MainViewModel(CameraListViewModel cameraList, CameraGridViewModel grid, ISettingsService settings)
+    public MainViewModel(CameraListViewModel cameraList, CameraGridViewModel grid, ISettingsService settings, IDialogService dialogs)
     {
         CameraList = cameraList;
         Grid = grid;
         _settings = settings;
+        _dialogs = dialogs;
         CameraList.CameraActivated += (_, cam) => Grid.OpenCamera(cam);
     }
 
@@ -37,4 +39,6 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand] private void SetLayout4() => Grid.SetLayout(GridLayout.Grid2x2);
     [RelayCommand] private void SetLayout9() => Grid.SetLayout(GridLayout.Grid3x3);
     [RelayCommand] private void SetLayout16() => Grid.SetLayout(GridLayout.Grid4x4);
+
+    [RelayCommand] private void OpenSettings() => _dialogs.OpenSettings();
 }
