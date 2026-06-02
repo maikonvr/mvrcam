@@ -81,6 +81,8 @@ public partial class App : Application
             return settings.LoadAsync().GetAwaiter().GetResult();
         });
         services.AddSingleton<IVideoPlayerService, VideoPlayerService>();
+        services.AddSingleton(sp => ((VideoPlayerService)sp.GetRequiredService<IVideoPlayerService>()).Native);
+        services.AddSingleton<ICameraConnectionTester, CameraConnectionTester>();
 
         services.AddSingleton<MainWindow>();
     }

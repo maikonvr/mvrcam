@@ -19,6 +19,8 @@ public sealed class VideoPlayerService : IVideoPlayerService
         _libVlc = new LibVLC(VlcOptions.LibVlcArgs(config));
     }
 
+    public LibVLC Native => _libVlc;
+
     public ICameraStreamSession CreateSession()
         => new CameraStreamSession(_libVlc, _config, _loggerFactory.CreateLogger<CameraStreamSession>());
 
