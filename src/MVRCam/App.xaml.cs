@@ -5,9 +5,11 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using MVRCam.Data;
 using MVRCam.Data.Repositories;
+using MVRCam.Models;
 using MVRCam.Services;
 using MVRCam.Services.Logging;
 using MVRCam.Services.Security;
+using MVRCam.Services.Video;
 using MVRCam.Views;
 
 namespace MVRCam;
@@ -21,6 +23,8 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        LibVLCSharp.Shared.Core.Initialize(); // inicializa o LibVLC nativo antes de qualquer uso
+
         MVRCam.Infrastructure.AppPaths.EnsureCreated();
 
         _host = Host.CreateDefaultBuilder()
@@ -70,6 +74,14 @@ public partial class App : Application
 
         services.AddSingleton<ISettingsService, SettingsService>();
 
+        services.AddSingleton(sp =>
+        {
+            // Carrega config de forma sincrona no primeiro uso
+            var settings = sp.GetRequiredService<ISettingsService>();
+            return settings.LoadAsync().GetAwaiter().GetResult();
+        });
+        services.AddSingleton<IVideoPlayerService, VideoPlayerService>();
+
         services.AddSingleton<MainWindow>();
     }
 
@@ -96,6 +108,7 @@ public partial class App : Application
     {
         if (_host is not null)
         {
+            (_host.Services.GetService<IVideoPlayerService>() as IDisposable)?.Dispose();
             await _host.StopAsync();
             _host.Dispose();
         }
