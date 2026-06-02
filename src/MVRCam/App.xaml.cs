@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using MVRCam.Data;
 using MVRCam.Data.Repositories;
 using MVRCam.Models;
+using MVRCam.Onvif;
 using MVRCam.Services;
 using MVRCam.Services.Logging;
 using MVRCam.Services.Security;
@@ -93,6 +94,8 @@ public partial class App : Application
         services.AddTransient<SettingsViewModel>();
 
         services.AddSingleton<MainWindow>();
+
+        services.AddSingleton<IOnvifDiscoveryService, OnvifDiscoveryService>();
     }
 
     private void RegisterGlobalExceptionHandlers()
