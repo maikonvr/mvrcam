@@ -1,7 +1,9 @@
 using System.Windows;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using MVRCam.Data;
 using MVRCam.Services.Logging;
 using MVRCam.Views;
 
@@ -29,6 +31,19 @@ public partial class App : Application
 
         await _host.StartAsync();
 
+        try
+        {
+            using var scope = _host.Services.CreateScope();
+            var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
+            await using var db = await factory.CreateDbContextAsync();
+            await db.Database.MigrateAsync(); // cria o banco/tabelas na 1a execucao
+        }
+        catch (Exception ex)
+        {
+            _host.Services.GetRequiredService<ILoggerFactory>()
+                .CreateLogger("App").LogError(ex, "Erro ao aplicar migration/criar banco");
+        }
+
         RegisterGlobalExceptionHandlers();
 
         var main = _host.Services.GetRequiredService<MainWindow>();
@@ -42,6 +57,9 @@ public partial class App : Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
+        services.AddDbContextFactory<AppDbContext>(options =>
+            options.UseSqlite($"Data Source={MVRCam.Infrastructure.AppPaths.DatabaseFile}"));
+
         services.AddSingleton<MainWindow>();
     }
 
