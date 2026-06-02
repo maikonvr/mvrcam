@@ -1,5 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:infra="clr-namespace:MVRCam.Infrastructure">
+
+    <infra:StateToBrushConverter x:Key="StateToBrush"/>
+    <infra:StateToTextConverter x:Key="StateToText"/>
+    <infra:StateNotOnlineToVisibilityConverter x:Key="StateNotOnlineToVisibility"/>
 
     <Style TargetType="Window">
         <Setter Property="Background" Value="{DynamicResource BgBrush}"/>
