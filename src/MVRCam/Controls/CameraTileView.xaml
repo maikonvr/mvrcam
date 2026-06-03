@@ -30,12 +30,61 @@
                 </DockPanel>
             </Border>
 
-            <!-- Botoes discretos -->
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="6">
-                <Button Content="Parar" Command="{Binding StopCommand}" Margin="0,0,4,0" Padding="6,2"/>
-                <Button Content="Reconectar" Command="{Binding ReconnectCommand}" Margin="0,0,4,0" Padding="6,2"/>
-                <Button Content="Maximizar" Command="{Binding MaximizeCommand}" Padding="6,2"/>
-            </StackPanel>
+            <!-- Controles que aparecem no hover (audio/zoom + acoes existentes) -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Opacity" Value="0"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+
+                <!-- Audio + zoom (canto superior direito, abaixo da barra de nome) -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Margin="0,36,6,0" IsEnabled="{Binding IsOnline}">
+                    <Button Command="{Binding ToggleMuteCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource TileIconButton}">
+                                <Setter Property="Content" Value="&#xE767;"/>
+                                <Setter Property="ToolTip" Value="Silenciar"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                        <Setter Property="Content" Value="&#xE74F;"/>
+                                        <Setter Property="ToolTip" Value="Ativar som"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Style="{StaticResource TileIconButton}" Content="&#xE8A3;" ToolTip="Aproximar (zoom +)" Command="{Binding ZoomInCommand}"/>
+                    <Button Style="{StaticResource TileIconButton}" Content="&#xE71F;" ToolTip="Afastar (zoom -)" Command="{Binding ZoomOutCommand}"/>
+                    <Button Style="{StaticResource TileIconButton}" Content="&#xE72C;" ToolTip="Restaurar zoom" Command="{Binding ResetZoomCommand}"/>
+                </StackPanel>
+
+                <!-- Acoes existentes (canto inferior direito) -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="6">
+                    <Button Content="Parar" Command="{Binding StopCommand}" Margin="0,0,4,0" Padding="6,2"/>
+                    <Button Content="Reconectar" Command="{Binding ReconnectCommand}" Margin="0,0,4,0" Padding="6,2"/>
+                    <Button Content="Maximizar" Command="{Binding MaximizeCommand}" Padding="6,2"/>
+                </StackPanel>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>
