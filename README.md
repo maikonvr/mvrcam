@@ -34,7 +34,7 @@ Os binarios nativos do VLC (pacote VideoLAN.LibVLC.Windows, ~120 MB) sao copiado
 
 ## Controles por câmera (no tile)
 
-Passe o mouse sobre um tile para revelar os controles:
+Cada tile exibe os controles sempre visíveis sobre o vídeo:
 
 - Mudo (ligar/desligar áudio) — câmeras abrem mudas por padrão.
 - Zoom digital centralizado: aproximar (+), afastar (−) e restaurar; também pelo scroll do mouse.
