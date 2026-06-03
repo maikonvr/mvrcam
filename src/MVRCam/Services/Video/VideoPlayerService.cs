@@ -1,7 +1,6 @@
 using LibVLCSharp.Shared;
 using Microsoft.Extensions.Logging;
 using MVRCam.Models;
-using MVRCam.Infrastructure;
 
 namespace MVRCam.Services.Video;
 
@@ -10,13 +9,14 @@ public sealed class VideoPlayerService : IVideoPlayerService
     private readonly LibVLC _libVlc;
     private readonly AppConfig _config;
     private readonly ILoggerFactory _loggerFactory;
-    private bool _disposed;
 
-    public VideoPlayerService(AppConfig config, ILoggerFactory loggerFactory)
+    // O LibVLC e injetado e pertence ao container de DI (descartado uma unica vez por ele).
+    // Por isso este servico NAO descarta o LibVLC, evitando double-dispose no encerramento.
+    public VideoPlayerService(LibVLC libVlc, AppConfig config, ILoggerFactory loggerFactory)
     {
+        _libVlc = libVlc;
         _config = config;
         _loggerFactory = loggerFactory;
-        _libVlc = new LibVLC(VlcOptions.LibVlcArgs(config));
     }
 
     public LibVLC Native => _libVlc;
@@ -26,8 +26,6 @@ public sealed class VideoPlayerService : IVideoPlayerService
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
-        _libVlc.Dispose();
+        // Nada a descartar: o LibVLC pertence ao container de DI.
     }
 }

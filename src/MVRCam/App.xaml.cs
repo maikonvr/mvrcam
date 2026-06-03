@@ -82,8 +82,11 @@ public partial class App : Application
             var settings = sp.GetRequiredService<ISettingsService>();
             return settings.LoadAsync().GetAwaiter().GetResult();
         });
+        // O LibVLC e criado e descartado UMA unica vez pelo container de DI.
+        // Antes o VideoPlayerService tambem o descartava, causando double-dispose (0xC0000005) no encerramento.
+        services.AddSingleton(sp => new LibVLCSharp.Shared.LibVLC(
+            MVRCam.Infrastructure.VlcOptions.LibVlcArgs(sp.GetRequiredService<AppConfig>())));
         services.AddSingleton<IVideoPlayerService, VideoPlayerService>();
-        services.AddSingleton(sp => ((VideoPlayerService)sp.GetRequiredService<IVideoPlayerService>()).Native);
         services.AddSingleton<ICameraConnectionTester, CameraConnectionTester>();
 
         services.AddSingleton<IDialogService, DialogService>();
