@@ -32,6 +32,16 @@ Os binarios nativos do VLC (pacote VideoLAN.LibVLC.Windows, ~120 MB) sao copiado
 4. Salve. A senha e protegida com Windows DPAPI antes de ir ao banco.
 5. Clique na camera na lista para abri-la no grid.
 
+## Controles por câmera (no tile)
+
+Passe o mouse sobre um tile para revelar os controles:
+
+- Mudo (ligar/desligar áudio) — câmeras abrem mudas por padrão.
+- Zoom digital centralizado: aproximar (+), afastar (−) e restaurar; também pelo scroll do mouse.
+
+Áudio e zoom são estado da sessão atual (não são salvos). Mover câmera (PTZ),
+zoom óptico e microfone (talk-back) seguem fora desta versão.
+
 ## Exemplos de URL RTSP
 
 ```
@@ -58,7 +68,7 @@ Configuracoes > "Habilitar baixa latencia no VLC". Apos alterar, reinicie os str
 
 - Implementar ONVIF (WS-Discovery + Media GetStreamUri).
 - Substream/multistream por camera.
-- Gravacao, playback, snapshots, PTZ e audio.
+- Gravacao, playback, snapshots, PTZ, zoom optico e audio bidirecional (talk-back).
 
 ## Estrutura do projeto
 
