@@ -13,6 +13,8 @@ public sealed class CameraStreamSession : ICameraStreamSession
     private Media? _media;
     private bool _disposed;
     private bool _stoppedByUser;
+    private bool _desiredMuted;
+    private double _desiredZoom = VlcZoom.MinZoom;
 
     public MediaPlayer MediaPlayer { get; }
     public CameraConnectionState State { get; private set; } = CameraConnectionState.Disconnected;
@@ -28,6 +30,7 @@ public sealed class CameraStreamSession : ICameraStreamSession
         MediaPlayer = new MediaPlayer(_libVlc) { EnableHardwareDecoding = false };
 
         MediaPlayer.Playing += (_, _) => SetState(CameraConnectionState.Online);
+        MediaPlayer.Playing += (_, _) => ApplyDesiredState();
         MediaPlayer.Buffering += (_, _) => { if (State != CameraConnectionState.Online) SetState(CameraConnectionState.Connecting); };
         MediaPlayer.EncounteredError += (_, _) => RaiseError("Erro ao reproduzir o stream.");
         MediaPlayer.EndReached += (_, _) =>
@@ -64,6 +67,38 @@ public sealed class CameraStreamSession : ICameraStreamSession
         _stoppedByUser = true;
         try { MediaPlayer.Stop(); } catch { /* ignore */ }
         SetState(CameraConnectionState.Disconnected);
+    }
+
+    public void SetMuted(bool muted)
+    {
+        _desiredMuted = muted;
+        ApplyDesiredState();
+    }
+
+    public void SetZoom(double factor)
+    {
+        _desiredZoom = VlcZoom.Clamp(factor);
+        ApplyDesiredState();
+    }
+
+    /// <summary>Re-aplica mudo/zoom no MediaPlayer. Chamado no Playing e a cada mudanca.</summary>
+    private void ApplyDesiredState()
+    {
+        if (_disposed) return;
+        try
+        {
+            MediaPlayer.Mute = _desiredMuted;
+
+            uint w = 0, h = 0;
+            var crop = (_desiredZoom > VlcZoom.MinZoom && MediaPlayer.Size(0, ref w, ref h))
+                ? VlcZoom.CropGeometry(w, h, _desiredZoom)
+                : string.Empty;
+            MediaPlayer.CropGeometry = crop;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Falha ao aplicar mudo/zoom no stream");
+        }
     }
 
     private void SetState(CameraConnectionState state)

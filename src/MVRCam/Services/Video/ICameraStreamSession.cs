@@ -16,4 +16,10 @@ public interface ICameraStreamSession : IDisposable
 
     void Start(string rtspUrl);
     void Stop();
+
+    /// <summary>Liga/desliga o audio do stream.</summary>
+    void SetMuted(bool muted);
+
+    /// <summary>Aplica zoom digital centralizado (1.0 = sem zoom).</summary>
+    void SetZoom(double factor);
 }
