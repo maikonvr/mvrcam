@@ -17,8 +17,8 @@ public static class VlcOptions
             "--no-snapshot-preview",
             $"--network-caching={caching}",
             $"--live-caching={caching}",
-            "--rtsp-tcp",        // RTSP sobre TCP: mais estavel com perda de pacote
-            "--avcodec-hw=none"  // evita problemas de hw decoding instavel; ajustavel no futuro
+            "--rtsp-tcp"         // RTSP sobre TCP: mais estavel com perda de pacote
+            // HW decoding deixado no padrao do VLC (selecao automatica) para nao sobrecarregar a CPU.
         ];
     }
 

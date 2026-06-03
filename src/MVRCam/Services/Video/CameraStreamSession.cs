@@ -28,9 +28,13 @@ public sealed class CameraStreamSession : ICameraStreamSession
         _libVlc = libVlc;
         _config = config;
         _logger = logger;
-        MediaPlayer = new MediaPlayer(_libVlc) { EnableHardwareDecoding = false };
+        // HW decoding reativado: o decode por CPU de varios streams HD sobrecarregava a maquina
+        // (frames atrasados/buffer deadlock). Se voltar a instabilidade (ex.: video preto), reavaliar.
+        MediaPlayer = new MediaPlayer(_libVlc) { EnableHardwareDecoding = true };
 
-        MediaPlayer.Playing += (_, _) => OnPlaying();
+        // Nao chamar metodos do LibVLC de dentro do callback do evento (causa freeze/deadlock).
+        // A doc do LibVLCSharp recomenda sair da thread do evento via ThreadPool.
+        MediaPlayer.Playing += (_, _) => ThreadPool.QueueUserWorkItem(_ => OnPlaying());
         MediaPlayer.Buffering += (_, _) => { if (State != CameraConnectionState.Online) SetState(CameraConnectionState.Connecting); };
         MediaPlayer.EncounteredError += (_, _) => RaiseError("Erro ao reproduzir o stream.");
         MediaPlayer.EndReached += (_, _) =>
@@ -71,6 +75,7 @@ public sealed class CameraStreamSession : ICameraStreamSession
 
     public void SetMuted(bool muted)
     {
+        _logger.LogInformation("SetMuted({Muted})", muted);
         _desiredMuted = muted;
         ApplyDesiredState();
     }
@@ -78,12 +83,14 @@ public sealed class CameraStreamSession : ICameraStreamSession
     public void SetZoom(double factor)
     {
         _desiredZoom = VlcZoom.Clamp(factor);
+        _logger.LogInformation("SetZoom({Factor}) -> {Clamped}", factor, _desiredZoom);
         ApplyDesiredState();
     }
 
     /// <summary>No Playing: marca Online e reaplica mudo/zoom (sobrevive a reconexao).</summary>
     private void OnPlaying()
     {
+        _logger.LogInformation("Evento Playing (thread {Thread})", Environment.CurrentManagedThreadId);
         SetState(CameraConnectionState.Online);
         ApplyDesiredState();
     }
@@ -97,10 +104,13 @@ public sealed class CameraStreamSession : ICameraStreamSession
             MediaPlayer.Mute = _desiredMuted;
 
             uint w = 0, h = 0;
-            var crop = (_desiredZoom > VlcZoom.MinZoom && MediaPlayer.Size(0, ref w, ref h))
-                ? VlcZoom.CropGeometry(w, h, _desiredZoom)
-                : string.Empty;
+            var hasSize = _desiredZoom > VlcZoom.MinZoom && MediaPlayer.Size(0, ref w, ref h);
+            var crop = hasSize ? VlcZoom.CropGeometry(w, h, _desiredZoom) : string.Empty;
             MediaPlayer.CropGeometry = crop;
+
+            _logger.LogInformation(
+                "Estado aplicado (thread {Thread}): mudo={Muted}, zoom={Zoom}, tamanho={W}x{H}, crop='{Crop}'",
+                Environment.CurrentManagedThreadId, _desiredMuted, _desiredZoom, w, h, crop);
         }
         catch (Exception ex)
         {
