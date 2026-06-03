@@ -12,10 +12,19 @@ public partial class CameraTileView : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
-        MouseDoubleClick += (_, _) => _vm?.MaximizeCommand.Execute(null);
         Unloaded += OnUnloaded;
         Loaded += OnLoaded;
-        PreviewMouseWheel += OnPreviewMouseWheel;
+
+        // Os overlays vivem dentro do VideoView (janela de primeiro plano), entao os eventos de
+        // mouse sobre o video chegam ao OverlayRoot, e nao ao UserControl. Por isso o duplo-clique
+        // (maximizar) e o scroll (zoom) sao atados ao OverlayRoot.
+        OverlayRoot.MouseLeftButtonDown += OnOverlayMouseLeftButtonDown;
+        OverlayRoot.PreviewMouseWheel += OnPreviewMouseWheel;
+    }
+
+    private void OnOverlayMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2) _vm?.MaximizeCommand.Execute(null);
     }
 
     private void OnDataContextChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)

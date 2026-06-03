@@ -3,92 +3,68 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF">
     <Border Style="{StaticResource Card}" Margin="3">
-        <Grid>
-            <!-- Video -->
-            <vlc:VideoView x:Name="VideoArea" Background="Black"/>
+        <!-- O conteudo do VideoView e renderizado numa janela transparente sobre o video
+             (workaround de airspace do LibVLCSharp.WPF). Os overlays DEVEM ficar aqui dentro.
+             Os controles sao SEMPRE visiveis: o gatilho de hover via ElementName nao funciona
+             nessa janela de primeiro plano (perde o namescope); bindings de DataContext sim. -->
+        <vlc:VideoView x:Name="VideoArea" Background="Black">
+            <Grid x:Name="OverlayRoot" Background="Transparent">
 
-            <!-- Overlay de status quando NAO online -->
-            <Border Background="#CC000000" VerticalAlignment="Stretch"
-                    Visibility="{Binding State, Converter={StaticResource StateNotOnlineToVisibility}}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding StatusMessage}" Foreground="White"
-                               HorizontalAlignment="Center" TextWrapping="Wrap" Margin="8"/>
-                    <Button Content="Reconectar" Command="{Binding ReconnectCommand}"
-                            HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Border>
+                <!-- Overlay de status quando NAO online -->
+                <Border Background="#CC000000" VerticalAlignment="Stretch"
+                        Visibility="{Binding State, Converter={StaticResource StateNotOnlineToVisibility}}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="White"
+                                   HorizontalAlignment="Center" TextWrapping="Wrap" Margin="8"/>
+                        <Button Content="Reconectar" Command="{Binding ReconnectCommand}"
+                                HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
 
-            <!-- Barra superior: nome + indicador -->
-            <Border VerticalAlignment="Top" Background="#99000000" Padding="8,4">
-                <DockPanel>
-                    <Ellipse Width="10" Height="10" VerticalAlignment="Center"
-                             Fill="{Binding State, Converter={StaticResource StateToBrush}}"/>
-                    <TextBlock Text="{Binding CameraName}" Foreground="White" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding State, Converter={StaticResource StateToText}}"
-                               Foreground="White" Margin="8,0,0,0" VerticalAlignment="Center"
-                               DockPanel.Dock="Right" HorizontalAlignment="Right"/>
-                </DockPanel>
-            </Border>
+                <!-- Barra superior: nome + indicador -->
+                <Border VerticalAlignment="Top" Background="#99000000" Padding="8,4">
+                    <DockPanel>
+                        <Ellipse Width="10" Height="10" VerticalAlignment="Center"
+                                 Fill="{Binding State, Converter={StaticResource StateToBrush}}"/>
+                        <TextBlock Text="{Binding CameraName}" Foreground="White" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding State, Converter={StaticResource StateToText}}"
+                                   Foreground="White" Margin="8,0,0,0" VerticalAlignment="Center"
+                                   DockPanel.Dock="Right" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                </Border>
 
-            <!-- Controles que aparecem no hover (audio/zoom + acoes existentes) -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Opacity" Value="0"/>
-                        <!-- Impede cliques nos botoes enquanto o grid estiver invisivel -->
-                        <Setter Property="IsHitTestVisible" Value="False"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                                <!-- Reabilita hit-test ao entrar no hover -->
-                                <Setter Property="IsHitTestVisible" Value="True"/>
-                                <DataTrigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </DataTrigger.EnterActions>
-                                <DataTrigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </DataTrigger.ExitActions>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
+                <!-- Audio + zoom: SEMPRE visiveis (canto superior direito, abaixo da barra de nome) -->
+                <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,36,6,0"
+                        Background="#66000000" CornerRadius="6" Padding="3"
+                        IsEnabled="{Binding IsOnline}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Command="{Binding ToggleMuteCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource TileIconButton}">
+                                    <Setter Property="Content" Value="&#xE767;"/>
+                                    <Setter Property="ToolTip" Value="Silenciar"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                            <Setter Property="Content" Value="&#xE74F;"/>
+                                            <Setter Property="ToolTip" Value="Ativar som"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Style="{StaticResource TileIconButton}" Content="&#xE8A3;" ToolTip="Aproximar (zoom +)" Command="{Binding ZoomInCommand}"/>
+                        <Button Style="{StaticResource TileIconButton}" Content="&#xE71F;" ToolTip="Afastar (zoom -)" Command="{Binding ZoomOutCommand}"/>
+                        <Button Style="{StaticResource TileIconButton}" Content="&#xE72C;" ToolTip="Restaurar zoom" Command="{Binding ResetZoomCommand}"/>
+                    </StackPanel>
+                </Border>
 
-                <!-- Audio + zoom (canto superior direito, abaixo da barra de nome) -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
-                            Margin="0,36,6,0" IsEnabled="{Binding IsOnline}">
-                    <Button Command="{Binding ToggleMuteCommand}">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource TileIconButton}">
-                                <Setter Property="Content" Value="&#xE767;"/>
-                                <Setter Property="ToolTip" Value="Silenciar"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsMuted}" Value="True">
-                                        <Setter Property="Content" Value="&#xE74F;"/>
-                                        <Setter Property="ToolTip" Value="Ativar som"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Style="{StaticResource TileIconButton}" Content="&#xE8A3;" ToolTip="Aproximar (zoom +)" Command="{Binding ZoomInCommand}"/>
-                    <Button Style="{StaticResource TileIconButton}" Content="&#xE71F;" ToolTip="Afastar (zoom -)" Command="{Binding ZoomOutCommand}"/>
-                    <Button Style="{StaticResource TileIconButton}" Content="&#xE72C;" ToolTip="Restaurar zoom" Command="{Binding ResetZoomCommand}"/>
-                </StackPanel>
-
-                <!-- Acoes existentes (canto inferior direito) -->
+                <!-- Acoes: SEMPRE visiveis (canto inferior direito) -->
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="6">
                     <Button Content="Parar" Command="{Binding StopCommand}" Margin="0,0,4,0" Padding="6,2"/>
                     <Button Content="Reconectar" Command="{Binding ReconnectCommand}" Margin="0,0,4,0" Padding="6,2"/>
                     <Button Content="Maximizar" Command="{Binding MaximizeCommand}" Padding="6,2"/>
                 </StackPanel>
             </Grid>
-        </Grid>
+        </vlc:VideoView>
     </Border>
 </UserControl>
