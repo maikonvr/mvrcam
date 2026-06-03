@@ -15,6 +15,7 @@ public partial class CameraTileView : UserControl
         MouseDoubleClick += (_, _) => _vm?.MaximizeCommand.Execute(null);
         Unloaded += OnUnloaded;
         Loaded += OnLoaded;
+        PreviewMouseWheel += OnPreviewMouseWheel;
     }
 
     private void OnDataContextChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
@@ -43,5 +44,13 @@ public partial class CameraTileView : UserControl
     {
         // desconecta o VideoView; o Dispose da sessao fica a cargo do grid (Task 15)
         VideoArea.MediaPlayer = null;
+    }
+
+    private void OnPreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+    {
+        if (_vm is null || !_vm.IsOnline) return;
+        if (e.Delta > 0) _vm.ZoomInCommand.Execute(null);
+        else _vm.ZoomOutCommand.Execute(null);
+        e.Handled = true;
     }
 }
