@@ -39,6 +39,13 @@ public class CameraStreamViewModelTests
     }
 
     [Fact]
+    public void EnsureSession_Applies_Initial_Zoom_To_Session()
+    {
+        var (_, session) = CreateStarted();
+        session.LastZoom.Should().Be(VlcZoom.MinZoom);
+    }
+
+    [Fact]
     public void ToggleMute_Flips_State_And_Notifies_Session()
     {
         var (vm, session) = CreateStarted();
@@ -52,8 +59,8 @@ public class CameraStreamViewModelTests
     {
         var (vm, session) = CreateStarted();
         vm.ZoomInCommand.Execute(null);
-        vm.ZoomFactor.Should().Be(1.25);
-        session.LastZoom.Should().Be(1.25);
+        vm.ZoomFactor.Should().Be(VlcZoom.MinZoom + VlcZoom.ZoomStep);
+        session.LastZoom.Should().Be(VlcZoom.MinZoom + VlcZoom.ZoomStep);
     }
 
     [Fact]
