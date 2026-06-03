@@ -28,8 +28,9 @@ public sealed class CameraStreamSession : ICameraStreamSession
         _libVlc = libVlc;
         _config = config;
         _logger = logger;
-        // HW decoding reativado: o decode por CPU de varios streams HD sobrecarregava a maquina
-        // (frames atrasados/buffer deadlock). Se voltar a instabilidade (ex.: video preto), reavaliar.
+        // HW decoding LIGADO: o stream HEVC (~3MP) e pesado demais para decode por CPU em tempo real
+        // (log nativo: "avcodec: More than X late frames, dropping frame" => imagem congela). A GPU
+        // decodifica HEVC sem sobrecarregar. Solucao definitiva p/ varios tiles: substream de baixa res.
         MediaPlayer = new MediaPlayer(_libVlc) { EnableHardwareDecoding = true };
 
         // Nao chamar metodos do LibVLC de dentro do callback do evento (causa freeze/deadlock).

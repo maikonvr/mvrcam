@@ -84,8 +84,16 @@ public partial class App : Application
         });
         // O LibVLC e criado e descartado UMA unica vez pelo container de DI.
         // Antes o VideoPlayerService tambem o descartava, causando double-dispose (0xC0000005) no encerramento.
-        services.AddSingleton(sp => new LibVLCSharp.Shared.LibVLC(
-            MVRCam.Infrastructure.VlcOptions.LibVlcArgs(sp.GetRequiredService<AppConfig>())));
+        services.AddSingleton(sp =>
+        {
+            var libVlc = new LibVLCSharp.Shared.LibVLC(
+                MVRCam.Infrastructure.VlcOptions.LibVlcArgs(sp.GetRequiredService<AppConfig>()));
+            // Captura o log nativo do LibVLC (selecao de decoder, falhas de HW decode etc.) no ILogger.
+            // Diagnostico: revela qual decoder o VLC usa e por que o video congela.
+            var vlcLogger = sp.GetRequiredService<ILoggerFactory>().CreateLogger("LibVLC");
+            libVlc.Log += (_, e) => LogVlc(vlcLogger, e);
+            return libVlc;
+        });
         services.AddSingleton<IVideoPlayerService, VideoPlayerService>();
         services.AddSingleton<ICameraConnectionTester, CameraConnectionTester>();
 
@@ -99,6 +107,25 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
 
         services.AddSingleton<IOnvifDiscoveryService, OnvifDiscoveryService>();
+    }
+
+    // Mascara a senha em URLs (esquema://usuario:senha@host) para nao vazar credencial no log nativo.
+    private static readonly System.Text.RegularExpressions.Regex _uriPassword =
+        new(@"(://[^:@/\s]+:)[^@\s]+(@)", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    // Mapeia o nivel do log nativo do LibVLC para o ILogger. Mensagens de Debug ficam abaixo do
+    // minimo (Information) e nao poluem o arquivo; Warning/Error revelam a falha do decoder.
+    private static void LogVlc(ILogger logger, LibVLCSharp.Shared.LogEventArgs e)
+    {
+        var level = e.Level switch
+        {
+            LibVLCSharp.Shared.LogLevel.Error => LogLevel.Error,
+            LibVLCSharp.Shared.LogLevel.Warning => LogLevel.Warning,
+            LibVLCSharp.Shared.LogLevel.Notice => LogLevel.Information,
+            _ => LogLevel.Debug
+        };
+        var message = e.Message is null ? null : _uriPassword.Replace(e.Message, "$1***$2");
+        logger.Log(level, "[{Module}] {Message}", e.Module, message);
     }
 
     private void RegisterGlobalExceptionHandlers()

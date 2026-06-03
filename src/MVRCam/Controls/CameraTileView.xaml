@@ -8,7 +8,11 @@
              Os controles sao SEMPRE visiveis: o gatilho de hover via ElementName nao funciona
              nessa janela de primeiro plano (perde o namescope); bindings de DataContext sim. -->
         <vlc:VideoView x:Name="VideoArea" Background="Black">
-            <Grid x:Name="OverlayRoot" Background="Transparent">
+            <!-- Overlay sempre-visivel, porem LEVE: sem Background="Transparent" cobrindo todo o video
+                 (isso forcava a janela de airspace a compor a superficie inteira sobre o vout =>
+                 "picture too late" => congelamento). So as barras pequenas sao compostas.
+                 Trade-off: duplo-clique/scroll sobre area vazia do video deixam de ser captados aqui. -->
+            <Grid x:Name="OverlayRoot">
 
                 <!-- Overlay de status quando NAO online -->
                 <Border Background="#CC000000" VerticalAlignment="Stretch"
