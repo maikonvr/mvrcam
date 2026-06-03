@@ -11,9 +11,10 @@ public sealed class CameraStreamSession : ICameraStreamSession
     private readonly AppConfig _config;
     private readonly ILogger _logger;
     private Media? _media;
-    private bool _disposed;
+    private volatile bool _disposed;
     private bool _stoppedByUser;
-    private bool _desiredMuted;
+    private volatile bool _desiredMuted;
+    // double nao pode ser volatile em C#; em x64 a leitura/escrita e atomica e o estado e reaplicado no Playing.
     private double _desiredZoom = VlcZoom.MinZoom;
 
     public MediaPlayer MediaPlayer { get; }
@@ -29,8 +30,7 @@ public sealed class CameraStreamSession : ICameraStreamSession
         _logger = logger;
         MediaPlayer = new MediaPlayer(_libVlc) { EnableHardwareDecoding = false };
 
-        MediaPlayer.Playing += (_, _) => SetState(CameraConnectionState.Online);
-        MediaPlayer.Playing += (_, _) => ApplyDesiredState();
+        MediaPlayer.Playing += (_, _) => OnPlaying();
         MediaPlayer.Buffering += (_, _) => { if (State != CameraConnectionState.Online) SetState(CameraConnectionState.Connecting); };
         MediaPlayer.EncounteredError += (_, _) => RaiseError("Erro ao reproduzir o stream.");
         MediaPlayer.EndReached += (_, _) =>
@@ -78,6 +78,13 @@ public sealed class CameraStreamSession : ICameraStreamSession
     public void SetZoom(double factor)
     {
         _desiredZoom = VlcZoom.Clamp(factor);
+        ApplyDesiredState();
+    }
+
+    /// <summary>No Playing: marca Online e reaplica mudo/zoom (sobrevive a reconexao).</summary>
+    private void OnPlaying()
+    {
+        SetState(CameraConnectionState.Online);
         ApplyDesiredState();
     }
 
