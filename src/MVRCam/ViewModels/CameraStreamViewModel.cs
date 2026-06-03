@@ -29,6 +29,14 @@ public sealed partial class CameraStreamViewModel : ObservableObject, IDisposabl
     [ObservableProperty] private string _statusMessage = "Desconectada";
     [ObservableProperty] private bool _isMaximized;
 
+    [ObservableProperty] private bool _isMuted = true;
+    [ObservableProperty] private double _zoomFactor = VlcZoom.MinZoom;
+
+    /// <summary>True somente quando o stream esta Online (habilita os controles de audio/zoom).</summary>
+    public bool IsOnline => State == CameraConnectionState.Online;
+
+    partial void OnStateChanged(CameraConnectionState value) => OnPropertyChanged(nameof(IsOnline));
+
     /// <summary>Pede ao tile para fazer attach do MediaPlayer no VideoView.</summary>
     public event EventHandler<ICameraStreamSession>? SessionReady;
     /// <summary>Pede maximizacao/restauracao (tratado pelo grid).</summary>
@@ -88,6 +96,34 @@ public sealed partial class CameraStreamViewModel : ObservableObject, IDisposabl
     [RelayCommand]
     private void Maximize() => MaximizeRequested?.Invoke(this, this);
 
+    [RelayCommand]
+    private void ToggleMute()
+    {
+        IsMuted = !IsMuted;
+        _session?.SetMuted(IsMuted);
+    }
+
+    [RelayCommand]
+    private void ZoomIn()
+    {
+        ZoomFactor = VlcZoom.StepIn(ZoomFactor);
+        _session?.SetZoom(ZoomFactor);
+    }
+
+    [RelayCommand]
+    private void ZoomOut()
+    {
+        ZoomFactor = VlcZoom.StepOut(ZoomFactor);
+        _session?.SetZoom(ZoomFactor);
+    }
+
+    [RelayCommand]
+    private void ResetZoom()
+    {
+        ZoomFactor = VlcZoom.MinZoom;
+        _session?.SetZoom(ZoomFactor);
+    }
+
     private void EnsureSession()
     {
         if (_session is not null) return;
@@ -95,6 +131,8 @@ public sealed partial class CameraStreamViewModel : ObservableObject, IDisposabl
         _session.StateChanged += OnSessionStateChanged;
         _session.ErrorOccurred += OnSessionError;
         SessionReady?.Invoke(this, _session);
+        _session.SetMuted(IsMuted);
+        _session.SetZoom(ZoomFactor);
     }
 
     private void OnSessionStateChanged(object? sender, CameraConnectionState state)
