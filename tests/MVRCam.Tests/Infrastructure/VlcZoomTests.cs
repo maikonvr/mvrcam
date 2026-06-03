@@ -21,7 +21,7 @@ public class VlcZoomTests
     public void StepIn_Increases_By_Step_Until_Max()
     {
         VlcZoom.StepIn(1.0).Should().Be(1.25);
-        VlcZoom.StepIn(3.9).Should().Be(4.0); // nao passa do maximo
+        VlcZoom.StepIn(3.8).Should().Be(4.0); // soma 4.05 e limitada ao maximo
     }
 
     [Fact]
@@ -29,6 +29,14 @@ public class VlcZoomTests
     {
         VlcZoom.StepOut(2.0).Should().Be(1.75);
         VlcZoom.StepOut(1.0).Should().Be(1.0); // nao passa do minimo
+    }
+
+    [Fact]
+    public void Clamp_Handles_NaN_And_Infinity()
+    {
+        VlcZoom.Clamp(double.NaN).Should().Be(VlcZoom.MinZoom);
+        VlcZoom.Clamp(double.PositiveInfinity).Should().Be(VlcZoom.MaxZoom);
+        VlcZoom.Clamp(double.NegativeInfinity).Should().Be(VlcZoom.MinZoom);
     }
 
     [Fact]
